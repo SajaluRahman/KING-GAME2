@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070508">
+  <meta name="description" content="KING'S TABLE — Official promotional five-card draw poker game for KING (2026). Everyone has a game to play. Can you defeat the King?">
+  <title>KING'S TABLE — Everyone Has A Game To Play | KING (2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-round="1">
+  <!-- Ambient Cinematic Backdrop -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-bg-image"></div>
+    <div class="ambient-round-glow" id="round-atmosphere"></div>
+    <div class="ambient-vignette"></div>
+    <canvas id="ambient-canvas"></canvas>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 1: MAIN OPENING SCREEN
+       ========================================================= -->
+  <section id="screen-home" class="screen screen--active" aria-label="Main Menu">
+    <header class="home-topbar">
+      <div class="home-brand">
+        <img src="assets/logo.png" alt="KING 2026 Official Title" class="movie-logo">
+      </div>
+      <div class="home-topbar-actions">
+        <div class="best-score-pill" title="Personal Best Score">
+          <span class="pill-label">BEST SCORE</span>
+          <span class="pill-value" id="home-best-score">0</span>
+        </div>
+        <button type="button" class="icon-btn sound-toggle" id="btn-sound-home" aria-label="Toggle Sound" aria-pressed="true">
+          <span class="sound-icon" aria-hidden="true"></span>
+          <span class="sound-label">SFX ON</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <!-- Uncropped, unstretched cinematic character stage with slow zoom -->
+      <div class="hero-visual-stage" aria-hidden="true">
+        <div class="hero-spotlight"></div>
+        <img src="assets/king-character.png" alt="KING Official Character" class="hero-character-img">
+        <div class="hero-scrim"></div>
+      </div>
+
+      <div class="home-content">
+        <p class="hero-eyebrow">Everyone has a game to play.</p>
+        <h1 class="hero-title">KING'S TABLE</h1>
+        <p class="hero-tagline">Can you defeat the King?</p>
+        <p class="hero-supporting">Challenge the King. Outsmart your opponent. Claim the throne.</p>
+
+        <form class="home-entry-form" id="home-start-form" novalidate>
+          <div class="name-field-wrap">
+            <label for="player-name-input" class="sr-only">Enter Challenger Name</label>
+            <input
+              type="text"
+              id="player-name-input"
+              class="name-input"
+              maxlength="18"
+              placeholder="ENTER CHALLENGER NAME"
+              autocomplete="name"
+            >
+          </div>
+
+          <div class="home-cta-group">
+            <button type="submit" id="btn-play-now" class="btn btn-gold btn-hero">
+              <span class="btn-shine" aria-hidden="true"></span>
+              <span>PLAY NOW</span>
+            </button>
+
+            <button type="button" id="btn-resume-game" class="btn btn-outline-gold hidden">
+              RESUME ROUND <span id="resume-round-num">1</span>
+            </button>
+
+            <button type="button" id="btn-open-instructions" class="btn btn-ghost">
+              INSTRUCTIONS
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer class="home-footer">
+      <span>KING (2026) • OFFICIAL PROMOTIONAL EXPERIENCE</span>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       SCREEN 2: POKER GAMEPLAY TABLE
+       ========================================================= -->
+  <section id="screen-game" class="screen" aria-label="Poker Table" hidden>
+    <!-- Top Compact HUD -->
+    <header class="game-hud">
+      <div class="hud-left">
+        <button type="button" id="btn-exit-home" class="icon-btn icon-btn--compact" title="Back to Main Screen" aria-label="Return to Main Menu">
+          <span>MENU</span>
+        </button>
+        <div class="round-meta">
+          <span class="round-badge" id="hud-round-label">ROUND 1 OF 5</span>
+          <span class="wins-target" id="hud-wins-label">ROUNDS WON: 0 / 3 NEEDED</span>
+        </div>
+      </div>
+
+      <ol class="round-progress" id="round-progress" aria-label="Five Round Progress">
+        <li class="progress-step is-current" data-step="1" title="Round 1: The Rookie"><span>1</span></li>
+        <li class="progress-step" data-step="2" title="Round 2: The Gambler"><span>2</span></li>
+        <li class="progress-step" data-step="3" title="Round 3: The Deceiver"><span>3</span></li>
+        <li class="progress-step" data-step="4" title="Round 4: The Rival"><span>4</span></li>
+        <li class="progress-step progress-step--king" data-step="5" title="Round 5: THE KING"><span>♛</span></li>
+      </ol>
+
+      <div class="hud-right">
+        <span class="streak-pill hidden" id="hud-streak-pill" title="Consecutive Hand Win Streak">🔥 <span id="hud-streak-count">2</span>x</span>
+        <button type="button" id="btn-game-help" class="icon-btn icon-btn--compact" title="Game Instructions" aria-label="View Instructions">
+          <span>?</span>
+        </button>
+        <button type="button" class="icon-btn icon-btn--compact sound-toggle" id="btn-sound-game" aria-label="Toggle Sound" aria-pressed="true">
+          <span class="sound-icon" aria-hidden="true"></span>
+          <span class="sound-label">ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Poker Arena -->
+    <main class="poker-arena">
+      <!-- Opponent Area (Top) -->
+      <section class="opponent-zone" aria-label="Opponent">
+        <div class="seat-bar seat-bar--opponent">
+          <div class="opponent-identity">
+            <div class="portrait-frame">
+              <img src="assets/opponents/rookie.png" alt="The Rookie Portrait" id="opponent-portrait" class="opponent-portrait">
+            </div>
+            <div class="opponent-details">
+              <div class="opponent-title-row">
+                <span class="opponent-round-tag" id="opponent-round-tag">CHALLENGER I</span>
+                <span class="opponent-diff-pill" id="opponent-difficulty">DIFFICULTY ★☆☆☆☆</span>
+              </div>
+              <h2 class="opponent-name" id="opponent-name">The Rookie</h2>
+              <p class="opponent-status" id="opponent-status">"Let's see what you've got."</p>
+            </div>
+          </div>
+
+          <div class="duel-score-group">
+            <div class="duel-pips-wrap" aria-label="Round Duel Score">
+              <span class="duel-format-label" id="duel-format-label">BEST OF 3</span>
+              <div class="duel-pips-row">
+                <span class="duel-side-tag">YOU</span>
+                <div class="duel-pips" id="duel-pips-player"></div>
+              </div>
+              <div class="duel-pips-row">
+                <span class="duel-side-tag">OPP</span>
+                <div class="duel-pips" id="duel-pips-opponent"></div>
+              </div>
+            </div>
+
+            <div class="score-box score-box--opponent">
+              <span class="score-label">OPPONENT</span>
+              <span class="score-value" id="opponent-score">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hand-stage">
+          <div class="card-row card-row--opponent" id="opponent-cards" aria-label="Opponent Cards"></div>
+          <div class="hand-eval-pill hand-eval-pill--opponent hidden" id="opponent-hand-badge"></div>
+        </div>
+      </section>
+
+      <!-- Central Poker Table -->
+      <section class="table-center" aria-label="Central Poker Table">
+        <div class="poker-felt">
+          <div class="felt-inner-ring"></div>
+          <div class="felt-watermark" aria-hidden="true">KING'S TABLE</div>
+
+          <!-- Special KING Card Dramatic Banner -->
+          <div class="special-king-banner hidden" id="special-king-banner" role="status" aria-live="polite">
+            <span class="king-crown-mark" aria-hidden="true">♛</span>
+            <span class="king-banner-text">THE KING HAS ENTERED THE GAME.</span>
+          </div>
+
+          <!-- Live Table Prompt & Exchanges Counter -->
+          <div class="table-status-wrap" id="table-status-wrap">
+            <p class="table-prompt" id="table-prompt">Select up to 3 cards to exchange, choose your stakes, then press DRAW.</p>
+            <div class="table-counters">
+              <span class="exchange-pill" id="exchanges-remaining-pill">
+                EXCHANGES: <strong id="exchanges-remaining">3</strong> LEFT
+              </span>
+              <span class="stakes-pill" id="hand-counter-pill">HAND 1 • POT 1x</span>
+            </div>
+          </div>
+
+          <!-- Animated Showdown Result Panel -->
+          <div class="result-panel hidden" id="round-result-panel" role="region" aria-live="polite">
+            <div class="result-badge" id="result-badge">HAND WON</div>
+            <h3 class="result-heading" id="result-heading">YOU WIN THE HAND</h3>
+            <p class="result-comparison" id="result-comparison"></p>
+            <p class="result-bounty hidden" id="result-bounty"></p>
+            <p class="result-points" id="result-points">+350 PTS</p>
+            <button type="button" class="btn btn-gold btn-next-round" id="btn-next-round">
+              <span>NEXT HAND</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Player Area (Bottom) -->
+      <section class="player-zone" aria-label="Player">
+        <div class="hand-stage">
+          <div class="hand-eval-pill hand-eval-pill--player" id="player-hand-badge">DEALING...</div>
+          <div class="card-row card-row--player" id="player-cards" aria-label="Your Five Cards"></div>
+        </div>
+
+        <!-- Stakes Selector Bar -->
+        <div class="stakes-bar" role="group" aria-label="Hand Stakes Multiplier">
+          <span class="stakes-bar-label">STAKES:</span>
+          <div class="stakes-pills">
+            <button type="button" class="stake-btn is-active" data-stake="1" id="stake-1">1× CALL</button>
+            <button type="button" class="stake-btn" data-stake="2" id="stake-2">2× RAISE</button>
+            <button type="button" class="stake-btn stake-btn--allin" data-stake="3" id="stake-3">3× ALL-IN</button>
+          </div>
+        </div>
+
+        <div class="seat-bar seat-bar--player">
+          <div class="player-identity">
+            <div class="score-box score-box--player">
+              <span class="score-label" id="hud-player-name">CHALLENGER</span>
+              <span class="score-value" id="player-score">0</span>
+            </div>
+          </div>
+
+          <div class="player-controls">
+            <button type="button" id="btn-clear-selection" class="btn btn-ghost btn-control" disabled>
+              CLEAR
+            </button>
+            <button type="button" id="btn-draw" class="btn btn-gold btn-draw">
+              <span class="btn-shine" aria-hidden="true"></span>
+              <span id="btn-draw-label">DRAW</span>
+              <span class="draw-subtext" id="btn-draw-subtext">KEEP ALL</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- =========================================================
+       ROUND TRANSITION / BOSS ENTRY OVERLAY
+       ========================================================= -->
+  <div id="overlay-round-intro" class="round-intro-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="intro-round-title">
+    <div class="round-intro-card">
+      <div class="intro-boss-visual hidden" id="intro-boss-visual">
+        <img src="assets/opponents/king-boss-intro.jpg" alt="THE KING Enters" class="intro-boss-img">
+      </div>
+      <p class="intro-eyebrow" id="intro-round-eyebrow">ROUND 1 OF 5</p>
+      <h2 class="intro-title" id="intro-round-title">THE ROOKIE</h2>
+      <p class="intro-duel-format" id="intro-duel-format">BEST OF 3 HANDS • FIRST TO 2 WINS</p>
+      <p class="intro-quote" id="intro-round-quote">"Everyone starts somewhere. Few survive the table."</p>
+      <button type="button" id="btn-begin-round" class="btn btn-gold">
+        <span>DEAL CARDS</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: GAME INSTRUCTIONS POPUP
+       ========================================================= -->
+  <div id="modal-instructions" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-instructions-title">
+    <div class="modal-panel">
+      <button type="button" class="modal-close" id="btn-close-instructions" aria-label="Close Instructions">&times;</button>
+      <p class="modal-eyebrow">KING'S TABLE • HOW TO PLAY</p>
+      <h2 class="modal-title" id="modal-instructions-title">FIVE-CARD DRAW RULES</h2>
+
+      <ol class="instruction-list">
+        <li><span class="step-num">1</span><span>You will receive five playing cards.</span></li>
+        <li><span class="step-num">2</span><span>You can exchange up to three cards.</span></li>
+        <li><span class="step-num">3</span><span>Select the cards you want to exchange.</span></li>
+        <li><span class="step-num">4</span><span>Click <strong>DRAW</strong> to receive replacement cards.</span></li>
+        <li><span class="step-num">5</span><span><strong>KING</strong> reveals his five cards.</span></li>
+        <li><span class="step-num">6</span><span>The strongest poker hand wins.</span></li>
+      </ol>
+
+      <div class="instructions-note">
+        Rounds 1–4 are <strong>Best of 3 Hands</strong> and Round 5 vs <strong>THE KING</strong> is <strong>Best of 5 Hands</strong>. Raise stakes (<strong>2× / 3× All-In</strong>) and build win streaks for huge points. Win at least <strong>3 of 5 rounds</strong> to claim the throne!
+      </div>
+
+      <details class="hand-rank-details">
+        <summary>View Poker Hand Rankings (Strongest to Weakest)</summary>
+        <ol class="rank-mini-list">
+          <li><strong>1. Royal Flush</strong> — A, K, Q, J, 10 of same suit</li>
+          <li><strong>2. Straight Flush</strong> — 5 consecutive cards, same suit</li>
+          <li><strong>3. Four of a Kind</strong> — 4 cards of same rank</li>
+          <li><strong>4. Full House</strong> — 3 of a kind + a pair</li>
+          <li><strong>5. Flush</strong> — Any 5 cards of same suit</li>
+          <li><strong>6. Straight</strong> — 5 consecutive cards (Ace high or low)</li>
+          <li><strong>7. Three of a Kind</strong> — 3 cards of same rank</li>
+          <li><strong>8. Two Pair</strong> — 2 different pairs</li>
+          <li><strong>9. One Pair</strong> — 2 cards of same rank</li>
+          <li><strong>10. High Card</strong> — Highest card plays</li>
+        </ol>
+      </details>
+
+      <div class="modal-actions">
+        <button type="button" id="btn-start-game" class="btn btn-gold btn-start-game">
+          <span class="btn-shine" aria-hidden="true"></span>
+          <span id="btn-start-game-label">START GAME</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 3: FINAL VICTORY & DEFEAT SCREEN
+       ========================================================= -->
+  <section id="screen-ending" class="screen" aria-label="Final Result" hidden>
+    <div class="ending-container">
+      <!-- VICTORY STATE -->
+      <div id="ending-victory" class="ending-card ending-card--victory hidden">
+        <div class="victory-crown-burst" aria-hidden="true">♛</div>
+        <p class="ending-eyebrow">THE CROWN IS CLAIMED</p>
+        <h2 class="ending-title ending-title--gold">YOU DEFEATED THE KING!</h2>
+        <p class="ending-subtitle">THE THRONE IS YOURS.</p>
+
+        <div class="ending-stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">FINAL SCORE</span>
+            <span class="stat-value" id="victory-final-score">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">ROUNDS WON</span>
+            <span class="stat-value" id="victory-rounds-won">0 / 5</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">BEST SCORE</span>
+            <span class="stat-value" id="victory-best-score">0</span>
+            <span class="new-record-badge hidden" id="victory-new-record">NEW BEST</span>
+          </div>
+        </div>
+
+        <div class="promo-showcase">
+          <div class="promo-poster-frame">
+            <img src="assets/poster.jpg" alt="KING (2026) Official Movie Poster" class="promo-poster-img">
+          </div>
+          <div class="promo-info">
+            <span class="promo-tag">IN CINEMAS 2026</span>
+            <h3 class="promo-heading">KING</h3>
+            <p class="promo-copy">You conquered the table. Now witness the phenomenon on the big screen.</p>
+            <div class="promo-cta-links">
+              <a
+                href="https://example.com/king-2026-trailer"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="btn-watch-trailer"
+                class="btn btn-outline-gold"
+              >
+                WATCH TRAILER
+              </a>
+              <a
+                href="https://example.com/king-2026-book-tickets"
+                target="_blank"
+                rel="noopener noreferrer"
+                id="btn-book-tickets"
+                class="btn btn-crimson"
+              >
+                BOOK TICKETS
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" id="btn-victory-replay" class="btn btn-gold btn-hero">
+            <span>REPLAY</span>
+          </button>
+          <button type="button" id="btn-victory-home" class="btn btn-ghost">
+            MAIN MENU
+          </button>
+        </div>
+      </div>
+
+      <!-- DEFEAT STATE -->
+      <div id="ending-defeat" class="ending-card ending-card--defeat hidden">
+        <div class="defeat-portrait-frame">
+          <img src="assets/opponents/king-defeat.jpg" alt="THE KING Awaits Your Return" class="defeat-character-img">
+        </div>
+        <p class="ending-eyebrow ending-eyebrow--crimson">THE TABLE REMAINS UNDEFEATED</p>
+        <h2 class="ending-title">YOU CHALLENGED THE KING.</h2>
+        <p class="ending-subtitle ending-subtitle--muted">BUT THE GAME IS NOT OVER.</p>
+
+        <div class="ending-stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">FINAL SCORE</span>
+            <span class="stat-value" id="defeat-final-score">0</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">ROUNDS WON</span>
+            <span class="stat-value" id="defeat-rounds-won">0 / 5</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">BEST SCORE</span>
+            <span class="stat-value" id="defeat-best-score">0</span>
+          </div>
+        </div>
+
+        <div class="ending-actions">
+          <button type="button" id="btn-defeat-replay" class="btn btn-gold btn-hero">
+            <span class="btn-shine" aria-hidden="true"></span>
+            <span>PLAY AGAIN</span>
+          </button>
+          <button type="button" id="btn-defeat-home" class="btn btn-ghost">
+            MAIN MENU
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
