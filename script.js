@@ -25,33 +25,10 @@
     kingReveal: "assets/sounds/king-reveal.wav"
   };
 
-  // Official movie photographs featured inside Court & Ace cards (no crop/stretch)
-  const CARD_ARTWORK_MAP = {
-    13: {
-      hearts: "assets/king-character.png",
-      spades: "assets/opponents/king.jpg",
-      diamonds: "assets/opponents/king-boss-intro.jpg",
-      clubs: "assets/poster.jpg"
-    },
-    14: {
-      spades: "assets/poster.jpg",
-      hearts: "assets/king-character.png",
-      diamonds: "assets/opponents/king-boss-intro.jpg",
-      clubs: "assets/promo-still.jpg"
-    },
-    12: {
-      hearts: "assets/opponents/king-defeat.jpg",
-      diamonds: "assets/opponents/king-defeat.jpg",
-      spades: "assets/promo-still.jpg",
-      clubs: "assets/promo-still.jpg"
-    },
-    11: {
-      hearts: "assets/promo-still.jpg",
-      diamonds: "assets/promo-still.jpg",
-      spades: "assets/opponents/king-defeat.jpg",
-      clubs: "assets/opponents/king-defeat.jpg"
-    }
-  };
+  // Complete 52-card official BONUS x KING collector deck path builder
+  function getCardImagePath(card) {
+    return "assets/cards/" + card.rank + "_" + card.suit + ".jpg";
+  }
 
   const ROUNDS_CONFIG = [
     {
@@ -1124,12 +1101,6 @@
       });
     }
 
-    function getCardArtPath(card) {
-      const rankMap = CARD_ARTWORK_MAP[card.rank];
-      if (!rankMap) return null;
-      return rankMap[card.suit] || null;
-    }
-
     function createCardElement(card, options) {
       const opts = options || {};
       const wrapper = document.createElement("div");
@@ -1168,50 +1139,21 @@
       face.className = "card-face suit-" + card.color;
       if (card.rank === 13) {
         face.classList.add("is-king-card");
-      } else if (card.rank === 14) {
-        face.classList.add("is-ace-card");
-      } else if (card.rank === 11 || card.rank === 12) {
-        face.classList.add("is-court-card");
       }
 
-      const topCorner = document.createElement("div");
-      topCorner.className = "card-corner";
-      topCorner.innerHTML =
-        '<span class="card-rank">' + card.label + "</span>" +
-        '<span class="card-suit-mini">' + card.symbol + "</span>";
-      face.appendChild(topCorner);
+      const cardImg = document.createElement("img");
+      cardImg.className = "card-full-art";
+      cardImg.src = getCardImagePath(card);
+      cardImg.alt = rankToName(card.rank) + " of " + card.suit;
+      cardImg.draggable = false;
+      face.appendChild(cardImg);
 
-      const artPath = getCardArtPath(card);
-      if (artPath) {
-        const artFrame = document.createElement("div");
-        artFrame.className = "card-art-frame";
-        const artImg = document.createElement("img");
-        artImg.className = "card-art-img";
-        artImg.src = artPath;
-        artImg.alt = rankToName(card.rank) + " artwork";
-        artFrame.appendChild(artImg);
-        face.appendChild(artFrame);
-      } else {
-        const numFrame = document.createElement("div");
-        numFrame.className = "card-numeral-frame";
-        const emblem = document.createElement("img");
-        emblem.className = "card-emblem-watermark";
-        emblem.src = "assets/cards/king-card-emblem.png";
-        emblem.alt = "";
-        numFrame.appendChild(emblem);
-        const centerPip = document.createElement("div");
-        centerPip.className = "card-center-pip";
-        centerPip.textContent = card.symbol;
-        numFrame.appendChild(centerPip);
-        face.appendChild(numFrame);
+      if (card.rank === 13) {
+        const holo = document.createElement("div");
+        holo.className = "card-holo-foil";
+        holo.setAttribute("aria-hidden", "true");
+        face.appendChild(holo);
       }
-
-      const bottomCorner = document.createElement("div");
-      bottomCorner.className = "card-corner card-corner--bottom";
-      bottomCorner.innerHTML =
-        '<span class="card-rank">' + card.label + "</span>" +
-        '<span class="card-suit-mini">' + card.symbol + "</span>";
-      face.appendChild(bottomCorner);
 
       const back = document.createElement("div");
       back.className = "card-back";
@@ -1897,7 +1839,7 @@
     RANKS: RANKS,
     HAND_CATEGORIES: HAND_CATEGORIES,
     ROUNDS_CONFIG: ROUNDS_CONFIG,
-    CARD_ARTWORK_MAP: CARD_ARTWORK_MAP,
+    getCardImagePath: getCardImagePath,
     MAX_EXCHANGES: MAX_EXCHANGES,
     WINS_REQUIRED: WINS_REQUIRED,
     createStandardDeck: createStandardDeck,

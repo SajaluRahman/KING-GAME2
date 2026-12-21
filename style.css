@@ -1220,7 +1220,8 @@ body[data-round="5"] .ambient-round-glow {
 }
 
 .card-inner {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
@@ -1236,6 +1237,8 @@ body[data-round="5"] .ambient-round-glow {
 .card-back {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   border-radius: inherit;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1243,126 +1246,60 @@ body[data-round="5"] .ambient-round-glow {
 }
 
 .card-face {
-  background: var(--card-ivory);
-  border: 1.5px solid rgba(206, 174, 102, 0.85);
+  transform: rotateY(0deg);
+  background: #f2f0ec;
+  border: 1.5px solid rgba(206, 174, 102, 0.9);
   box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: clamp(2px, 0.7vw, 6px);
 }
 
-.card-face.suit-red {
-  color: var(--card-red);
-}
-
-.card-face.suit-black {
-  color: var(--card-black);
-}
-
-.card-corner {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 2px;
-  line-height: 1;
-  width: fit-content;
-}
-
-.card-corner--bottom {
-  align-self: flex-end;
-  transform: rotate(180deg);
-}
-
-.card-rank {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(0.72rem, 2.5vw, 1.1rem);
-  letter-spacing: -0.02em;
-}
-
-.card-suit-mini {
-  font-size: clamp(0.58rem, 2vw, 0.84rem);
-}
-
-/* Inner Movie Art Frame inside Royal / Court & Ace Cards (Zero crop/stretch/overlap) */
-.card-art-frame {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  margin: 2px 0;
-  z-index: 1;
-  border-radius: 5px;
-  background: #0a080d;
-  border: 1px solid rgba(212, 175, 55, 0.52);
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
-}
-
-.card-art-img {
+.card-full-art {
   width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
 }
 
-/* Number Cards Inner Framed Emblem Watermark */
-.card-numeral-frame {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  margin: 2px 0;
-  z-index: 1;
-  border-radius: 5px;
-  border: 1px solid rgba(182, 146, 70, 0.3);
-  background: radial-gradient(circle at center, rgba(212, 175, 55, 0.08) 0%, transparent 72%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.card-emblem-watermark {
-  width: 72%;
-  height: 72%;
-  object-fit: contain;
-  opacity: 0.16;
-}
-
-.card-center-pip {
+/* Holographic Foil Sheen on KING Cards ("HOLOGRAPHIC FOIL FINISH") */
+.card-holo-foil {
   position: absolute;
   inset: 0;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(1.15rem, 4.4vw, 2.15rem);
+  z-index: 5;
   pointer-events: none;
-  opacity: 0.92;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(255, 215, 110, 0.16) 36%,
+    rgba(255, 110, 160, 0.12) 48%,
+    rgba(120, 225, 255, 0.12) 58%,
+    rgba(255, 236, 165, 0.2) 70%,
+    transparent 84%
+  );
+  background-size: 220% 220%;
+  animation: holoSweep 5.5s ease-in-out infinite;
+  mix-blend-mode: overlay;
+}
+
+@keyframes holoSweep {
+  0%, 100% { background-position: 0% 20%; }
+  50% { background-position: 100% 80%; }
 }
 
 /* Card Back */
 .card-back {
   transform: rotateY(180deg);
-  background-color: #140b0f;
+  background-color: #0d0b0e;
   background-image: url("assets/cards/card-back.png");
   background-size: cover;
   background-position: center;
-  border: 1.5px solid rgba(212, 175, 55, 0.52);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.6);
+  border: 1.5px solid rgba(212, 175, 55, 0.6);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
 }
 
 /* Selected Card Gold Border */
 .poker-card.is-selected .card-face {
   border: 2px solid var(--gold-bright);
-  box-shadow: 0 0 0 2px rgba(244, 216, 130, 0.45), 0 10px 26px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 0 0 2px rgba(244, 216, 130, 0.55), 0 12px 26px rgba(212, 175, 55, 0.5);
 }
 
 /* Winning Hand Glow */
@@ -1373,58 +1310,17 @@ body[data-round="5"] .ambient-round-glow {
 
 @keyframes winnerGlow {
   0% {
-    box-shadow: 0 0 0 1px rgba(244, 216, 130, 0.5), 0 0 14px rgba(212, 175, 55, 0.45);
+    box-shadow: 0 0 0 1px rgba(244, 216, 130, 0.55), 0 0 16px rgba(212, 175, 55, 0.5);
   }
   100% {
-    box-shadow: 0 0 0 2px rgba(244, 216, 130, 0.9), 0 0 26px rgba(244, 216, 130, 0.8);
+    box-shadow: 0 0 0 2px rgba(244, 216, 130, 0.95), 0 0 28px rgba(244, 216, 130, 0.85);
   }
 }
 
-/* Special KING Card (Black & Gold Royal Edition with Movie Photo) */
+/* Special KING Card Aura */
 .card-face.is-king-card {
-  background: radial-gradient(circle at 50% 42%, #2b1b10 0%, #140c10 66%, #080507 100%);
-  border: 1.5px solid var(--gold);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.72), inset 0 0 14px rgba(212, 175, 55, 0.25);
-}
-
-.card-face.is-king-card.suit-black {
-  color: var(--gold-bright);
-}
-
-.card-face.is-king-card.suit-red {
-  color: #f43f5e;
-}
-
-.card-face.is-king-card.suit-red .card-rank {
-  color: var(--gold-bright);
-}
-
-.card-face.is-king-card .card-art-frame {
-  border-color: rgba(244, 216, 130, 0.75);
-  box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
-}
-
-/* Ace & Royal Court Cards (A, Q, J) */
-.card-face.is-ace-card {
-  background: linear-gradient(160deg, #1b0a10 0%, #0d070b 100%);
-  border: 1.5px solid rgba(212, 175, 55, 0.78);
-}
-
-.card-face.is-ace-card.suit-black {
-  color: #f5ead2;
-}
-
-.card-face.is-ace-card.suit-red {
-  color: #fb7185;
-}
-
-.card-face.is-ace-card.suit-red .card-rank {
-  color: #fff2db;
-}
-
-.card-face.is-court-card {
-  background: linear-gradient(165deg, #f8f1e4 0%, #e5d7bf 100%);
-  border: 1.5px solid rgba(182, 140, 52, 0.85);
+  border: 1.5px solid #d4af37;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(212, 175, 55, 0.24);
 }
 
 .poker-card.is-king-entering .card-face.is-king-card {
@@ -1433,13 +1329,13 @@ body[data-round="5"] .ambient-round-glow {
 
 @keyframes kingCardBurst {
   0% {
-    box-shadow: 0 0 0 0 rgba(244, 216, 130, 0.9), 0 0 12px rgba(212, 175, 55, 0.5);
+    box-shadow: 0 0 0 0 rgba(244, 216, 130, 0.95), 0 0 14px rgba(212, 175, 55, 0.6);
   }
   45% {
-    box-shadow: 0 0 0 4px rgba(244, 216, 130, 0.95), 0 0 36px rgba(244, 216, 130, 0.95);
+    box-shadow: 0 0 0 4px rgba(244, 216, 130, 0.98), 0 0 38px rgba(244, 216, 130, 0.98);
   }
   100% {
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7), inset 0 0 14px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(212, 175, 55, 0.24);
   }
 }
 
@@ -1459,7 +1355,7 @@ body[data-round="5"] .ambient-round-glow {
   width: 100%;
   min-height: 118px;
   padding: 14px 16px;
-  border-radius: 999px;
+  border-radius: clamp(24px, 5vw, 56px);
   background:
     radial-gradient(ellipse at 50% 45%, rgba(92, 14, 28, 0.76) 0%, rgba(44, 8, 16, 0.88) 58%, rgba(18, 6, 10, 0.96) 100%);
   border: 2px solid rgba(212, 175, 55, 0.44);
@@ -1471,7 +1367,7 @@ body[data-round="5"] .ambient-round-glow {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .felt-inner-ring {
@@ -1488,7 +1384,7 @@ body[data-round="5"] .ambient-round-glow {
   font-size: clamp(1rem, 3.8vw, 1.55rem);
   font-weight: 800;
   letter-spacing: 0.24em;
-  color: rgba(212, 175, 55, 0.08);
+  color: rgba(212, 175, 55, 0.045);
   pointer-events: none;
   white-space: nowrap;
 }
